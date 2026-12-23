@@ -1,0 +1,11 @@
+bin/
+obj/
+saida/
+TestResults/
+.vs/
+*.user
+*.suo
+smoke-erro.txt
+# Nunca envie jogos para o repositório
+*.iso
+ul.*

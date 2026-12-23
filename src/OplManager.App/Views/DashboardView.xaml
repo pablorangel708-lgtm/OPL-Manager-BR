@@ -1,0 +1,40 @@
+<UserControl x:Class="OplManager.Ui.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Início" Style="{StaticResource H1}" />
+        <UniformGrid DockPanel.Dock="Top" Columns="4" Margin="0,0,0,16">
+            <Border Style="{StaticResource CardBox}" Margin="0,0,12,0">
+                <StackPanel>
+                    <TextBlock Text="Jogos" Style="{StaticResource MutedText}" />
+                    <TextBlock x:Name="Total" FontSize="28" FontWeight="Bold" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardBox}" Margin="0,0,12,0">
+                <StackPanel>
+                    <TextBlock Text="Espaço ocupado" Style="{StaticResource MutedText}" />
+                    <TextBlock x:Name="Space" FontSize="28" FontWeight="Bold" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardBox}" Margin="0,0,12,0">
+                <StackPanel>
+                    <TextBlock Text="DVD / CD" Style="{StaticResource MutedText}" />
+                    <TextBlock x:Name="Discs" FontSize="28" FontWeight="Bold" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardBox}">
+                <StackPanel>
+                    <TextBlock Text="Sem capa" Style="{StaticResource MutedText}" />
+                    <TextBlock x:Name="NoCover" FontSize="28" FontWeight="Bold" />
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+        <Border Style="{StaticResource CardBox}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Últimas atividades" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,10" />
+                <TextBlock x:Name="Empty" DockPanel.Dock="Top" Text="Nenhuma atividade ainda." Style="{StaticResource MutedText}" />
+                <ListBox x:Name="Activities" />
+            </DockPanel>
+        </Border>
+    </DockPanel>
+</UserControl>

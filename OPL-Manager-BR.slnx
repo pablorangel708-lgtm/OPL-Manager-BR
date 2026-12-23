@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/OplManager.App/OplManager.App.csproj" />
+  <Project Path="src/OplManager.Core/OplManager.Core.csproj" />
+  <Project Path="tests/OplManager.Tests/OplManager.Tests.csproj" />
+</Solution>

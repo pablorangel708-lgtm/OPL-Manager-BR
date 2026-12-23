@@ -1,0 +1,54 @@
+<UserControl x:Class="OplManager.Ui.Views.UsbView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Dispositivos USB" Style="{StaticResource H1}" />
+        <WrapPanel DockPanel.Dock="Top">
+            <Button Content="Atualizar" Click="OnRefresh" />
+            <Button x:Name="PrepareButton" Content="Preparar para OPL" Style="{StaticResource Primary}" Click="OnPrepare" />
+            <Button x:Name="OpenButton" Content="Abrir no Explorer" Click="OnOpen" />
+            <Button x:Name="RestoreButton" Content="Restaurar ISO (UL)" Click="OnRestore" />
+        </WrapPanel>
+        <TextBlock DockPanel.Dock="Bottom" x:Name="Status" Style="{StaticResource MutedText}" Margin="0,8,0,0" />
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource CardBox}" Margin="0,0,12,0">
+                <DockPanel>
+                    <TextBlock x:Name="NoDevices" DockPanel.Dock="Top" Style="{StaticResource MutedText}"
+                               Text="Nenhum dispositivo encontrado. Conecte um pendrive ou HD e clique em Atualizar." />
+                    <ListBox x:Name="DeviceList" SelectionChanged="OnSelect">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Details}" Style="{StaticResource MutedText}" />
+                                    <ProgressBar Value="{Binding UsedPercent, Mode=OneWay}" Margin="0,6" />
+                                    <TextBlock Text="{Binding Advice}" Style="{StaticResource MutedText}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+            <Border Grid.Column="1" Style="{StaticResource CardBox}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" x:Name="GamesTitle" Text="Jogos no dispositivo" FontSize="17"
+                               FontWeight="SemiBold" Margin="0,0,0,10" />
+                    <ListBox x:Name="Installed" SelectionChanged="OnGameSelect">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Details}" Style="{StaticResource MutedText}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>
