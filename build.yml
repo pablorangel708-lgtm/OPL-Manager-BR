@@ -1,0 +1,118 @@
+name: Compilar OPL Manager BR
+
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: "Versão para publicar (ex.: 1.0.0). Deixe vazio para só compilar."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  importar:
+    name: Importar pacote
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Extrair o ZIP enviado pelo celular (se houver)
+        run: |
+          shopt -s nullglob
+          pacotes=(OPL*.zip)
+          if [ ${#pacotes[@]} -gt 0 ]; then
+            for pacote in "${pacotes[@]}"; do
+              unzip -o "$pacote"
+              rm "$pacote"
+            done
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "Importa o código-fonte do pacote ZIP"
+            git push
+          fi
+
+      - id: commit
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  compilar:
+    name: Testar, compilar e publicar
+    needs: importar
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.importar.outputs.sha }}
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Definir a versão
+        id: versao
+        shell: bash
+        env:
+          ENTRADA: ${{ inputs.versao }}
+        run: |
+          publicar=nao
+          versao=1.0.0
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            versao="${GITHUB_REF_NAME#v}"
+            publicar=sim
+          elif [ -n "$ENTRADA" ]; then
+            versao="${ENTRADA#v}"
+            publicar=sim
+          fi
+          if ! [[ "$versao" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Versão inválida. Use o formato 1.0.0"
+            exit 1
+          fi
+          echo "numero=$versao" >> "$GITHUB_OUTPUT"
+          echo "publicar=$publicar" >> "$GITHUB_OUTPUT"
+
+      - name: Testes
+        run: dotnet test tests/OplManager.Tests -c Release
+
+      - name: Gerar o executável
+        run: >
+          dotnet publish src/OplManager.App -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true -p:DebugType=None -p:DebugSymbols=false
+          -p:Version=${{ steps.versao.outputs.numero }} -o saida
+
+      - name: Teste de abertura (todas as telas)
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath .\saida\OPLManagerBR.exe -ArgumentList '--smoke-test' -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw 'O programa não encerrou em 2 minutos.' }
+          if ($p.ExitCode -ne 0) {
+            if (Test-Path smoke-erro.txt) { Get-Content smoke-erro.txt }
+            throw "O programa falhou ao abrir (código $($p.ExitCode))."
+          }
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: OPLManagerBR-${{ steps.versao.outputs.numero }}
+          path: saida/OPLManagerBR.exe
+          if-no-files-found: error
+
+      - name: Publicar no GitHub Releases
+        if: steps.versao.outputs.publicar == 'sim'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.versao.outputs.numero }}
+          SHA: ${{ needs.importar.outputs.sha }}
+        run: |
+          (cd saida && sha256sum OPLManagerBR.exe > OPLManagerBR.exe.sha256)
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" saida/OPLManagerBR.exe saida/OPLManagerBR.exe.sha256 --clobber
+          else
+            gh release create "$TAG" saida/OPLManagerBR.exe saida/OPLManagerBR.exe.sha256 \
+              --target "$SHA" --title "OPL Manager BR $TAG" --generate-notes
+          fi
