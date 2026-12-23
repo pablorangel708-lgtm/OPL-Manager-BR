@@ -2,6 +2,9 @@ name: Compilar OPL Manager BR
 
 on:
   push:
+    paths-ignore:
+      - "android/**"
+      - ".github/workflows/android.yml"
   workflow_dispatch:
     inputs:
       versao:

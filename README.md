@@ -4,7 +4,20 @@ Gerenciador de jogos de PlayStation 2 para uso com o Open PS2 Loader (OPL). Wind
 
 Use apenas com cópias de jogos que você possui.
 
-## Recursos
+## Versão Android (pasta `android/`)
+
+Para usar com um pendrive FAT32 ligado ao celular por cabo OTG (Android 8 ou superior):
+
+- Escolher o pendrive, criar as pastas do OPL e ver o espaço livre.
+- Instalar ISO do celular em DVD/CD ou USBExtreme, com verificação e cancelamento.
+- Listar os jogos do pendrive e gravar capas.
+
+Ainda não tem: biblioteca com categorias, restauração de UL para ISO e remoção de jogos.
+
+O APK é gerado em **Actions → Compilar Android** (artefato `OPLManagerBR-Android`).
+Cada compilação usa uma assinatura temporária: para atualizar, desinstale a versão anterior antes.
+
+## Recursos (versão Windows)
 
 - Início: total de jogos, espaço, DVD/CD, jogos sem capa e últimas atividades.
 - Biblioteca: importar ISOs, ler o ID no próprio disco, pesquisar, categorias, ordenar, editar, SHA-256.
